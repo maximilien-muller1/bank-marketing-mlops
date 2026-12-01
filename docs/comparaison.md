@@ -12,7 +12,7 @@ PR AUC en validation croisée (3 plis, sur le train seulement) :
 |---|---:|---:|---:|
 | logreg | 0.390 | 0.390 | 0.390 |
 | hgb | 0.428 | 0.428 | 0.428 |
-| rf | 0.418 | 0.417 | 0.418 |
+| rf | 0.417 | 0.417 | 0.418 |
 | knn | 0.332 | 0.317 | 0.345 |
 
 ### Meilleur réglage de chaque modèle
@@ -61,14 +61,14 @@ Runs en StandardScaler, triés par `cout_val` (coût de la campagne sur la valid
 | Modèle | seuil | cv_pr_auc | cout_val | cout_test |
 |---|---:|---:|---:|---:|
 | **hgb** | 0.10 | 0.428 | **28 395 €** | 28 650 € |
-| rf | 0.15 | 0.418 | 29 685 € | 29 890 € |
+| rf | 0.15 | 0.417 | 29 560 € | 29 810 € |
 | logreg | 0.10 | 0.390 | 32 185 € | 31 330 € |
 | knn | 0.10 | 0.332 | 32 620 € | 33 120 € |
 
 **1. Quel modèle choisissez-vous, et pourquoi ?**
 
 Nous choisissons **hgb** (gradient boosting, learning_rate = 0.05, max_depth = None, seuil 0.10).
-C'est le modèle le moins cher en validation : 28 395 €, soit environ 1 300 € de moins que rf et
+C'est le modèle le moins cher en validation : 28 395 €, soit environ 1 200 € de moins que rf et
 3 800 € de moins que logreg pour une campagne de 9 000 clients. Il a aussi la meilleure PR AUC en
 validation croisée (0.428), donc il classe le mieux les clients intéressés, et son coût sur le test
 (28 650 €) confirme le résultat sur des données jamais vues.
