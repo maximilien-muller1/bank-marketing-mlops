@@ -16,13 +16,28 @@ from sklearn.preprocessing import (
 )
 
 NUMERIQUES = [
-    "age", "balance", "day", "campaign", "pdays", "previous",
-    "deja_contacte", "solde_negatif", "nb_contacts_total",
+    "age",
+    "balance",
+    "day",
+    "campaign",
+    "pdays",
+    "previous",
+    "deja_contacte",
+    "solde_negatif",
+    "nb_contacts_total",
+    "a_un_credit",  # séance 2 : 1 si prêt immobilier ou personnel
 ]
 
 CATEGORIELLES = [
-    "job", "marital", "education", "default", "housing",
-    "loan", "contact", "poutcome", "tranche_age",
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "poutcome",
+    "tranche_age",
 ]
 
 TAUX_MOIS = ["month"]
@@ -43,23 +58,21 @@ def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
 
     plis = StratifiedKFold(5, shuffle=True, random_state=42)
 
-    return ColumnTransformer([
-        ("numeriques", SCALERS[scaler](), NUMERIQUES),
-        ("categorielles", OneHotEncoder(handle_unknown="ignore"), CATEGORIELLES),
-        ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS),
-    ])
+    return ColumnTransformer(
+        [
+            ("numeriques", SCALERS[scaler](), NUMERIQUES),
+            ("categorielles", OneHotEncoder(handle_unknown="ignore"), CATEGORIELLES),
+            ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS),
+        ]
+    )
 
 
-def build_pipeline(
-    model: str = "logreg", scaler: str = "standard", **params
-) -> Pipeline:
+def build_pipeline(model: str = "logreg", scaler: str = "standard", **params) -> Pipeline:
     if model == "logreg":
         classifier = LogisticRegression(max_iter=1000, **params)
 
     elif model == "hgb":
-        classifier = HistGradientBoostingClassifier(
-            random_state=42, **params
-        )
+        classifier = HistGradientBoostingClassifier(random_state=42, **params)
 
     elif model == "rf":
         classifier = RandomForestClassifier(
@@ -71,14 +84,14 @@ def build_pipeline(
         )
 
     elif model == "knn":
-        classifier = KNeighborsClassifier(
-            n_neighbors=50, **params
-        )
+        classifier = KNeighborsClassifier(n_neighbors=50, **params)
 
     else:
         raise ValueError(f"Modèle inconnu : {model}")
 
-    return Pipeline([
-        ("preparation", build_preprocessing(scaler)),
-        ("modele", classifier),
-    ])
+    return Pipeline(
+        [
+            ("preparation", build_preprocessing(scaler)),
+            ("modele", classifier),
+        ]
+    )

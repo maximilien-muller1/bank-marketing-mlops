@@ -1,4 +1,3 @@
-
 import argparse
 
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
@@ -47,9 +46,7 @@ def main():
 
     X_train, _, _, y_train, _, _ = charger_et_decouper()
 
-    recherche = rechercher(
-        args.model, args.scaler, X_train, y_train
-    )
+    recherche = rechercher(args.model, args.scaler, X_train, y_train)
 
     for params, score in zip(
         recherche.cv_results_["params"],

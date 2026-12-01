@@ -1,4 +1,3 @@
-
 """Jeu de features : le MÊME code pour l'entraînement et pour la prédiction.
 
 Usage : uv run python -m mlops_projet.features.build
@@ -28,9 +27,7 @@ def build_features(df):
         labels=["18-29", "30-45", "46-60", "61+"],
     ).astype(str)
 
-    features["a_un_credit"] = (
-        (df["housing"] == "yes") | (df["loan"] == "yes")
-    ).astype(int)
+    features["a_un_credit"] = ((df["housing"] == "yes") | (df["loan"] == "yes")).astype(int)
 
     return features
 
