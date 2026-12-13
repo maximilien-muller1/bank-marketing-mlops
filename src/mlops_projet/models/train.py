@@ -1,6 +1,7 @@
 """Entraîne un modèle, choisit son seuil et enregistre tout dans MLflow.
 
 Usage : uv run python -m mlops_projet.models.train --model logreg
+        uv run python -m mlops_projet.models.train --model hgb --register  (inscrit au registre)
 """
 
 import argparse  # lit --model et --scaler dans le terminal
@@ -17,6 +18,7 @@ from mlops_projet.models.evaluate import cout_metier, meilleur_seuil  # partie 1
 from mlops_projet.models.pipeline import MODELES, SCALERS  # noms acceptés
 from mlops_projet.models.tuning import rechercher  # partie 1 : GridSearchCV
 
+MODEL_NAME = "bank-marketing"  # le nom du modèle dans le registre
 SEUILS = np.round(np.arange(0.05, 0.55, 0.05), 2)  # 0.05, 0.10, …, 0.50
 TRUSTED_TYPES = [  # types que MLflow doit accepter pour enregistrer nos modèles
     "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor",
@@ -29,6 +31,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()  # lit --model et --scaler dans le terminal
     parser.add_argument("--model", default="logreg", choices=MODELES)  # le modèle
     parser.add_argument("--scaler", default="standard", choices=list(SCALERS))  # la normalisation
+    parser.add_argument("--register", action="store_true")  # inscrire au registre ?
     args = parser.parse_args()  # récupère les valeurs tapées
 
     X_train, X_val, X_test, y_train, y_val, y_test = charger_et_decouper()  # 60/20/20
@@ -40,6 +43,8 @@ def main() -> None:
         ).stdout
         != ""  # sortie non vide = des fichiers modifiés non commités
     )
+    if args.register and dirty:  # un candidat à la prod vient d'un code commité
+        raise SystemExit("Refusé : commitez d'abord avant --register.")
 
     mlflow.set_tracking_uri("sqlite:///mlflow.db")  # où MLflow range les runs
     mlflow.set_experiment("bank-marketing")  # le dossier des runs du projet
@@ -67,9 +72,14 @@ def main() -> None:
                 "cout_test": cout_metier(y_test, proba_test, seuil),  # pour ANNONCER
             }
         )
-        mlflow.set_tags({"data_md5": md5, "git_dirty": dirty})  # quelles données, quel code
+        mlflow.set_tags(  # quelles données, quel code, candidat à la prod ?
+            {"data_md5": md5, "git_dirty": dirty, "candidat": args.register}
+        )
         mlflow.sklearn.log_model(  # le modèle lui-même
-            pipeline, name="model", skops_trusted_types=TRUSTED_TYPES
+            pipeline,
+            name="model",
+            skops_trusted_types=TRUSTED_TYPES,
+            registered_model_name=MODEL_NAME if args.register else None,  # inscrit si --register
         )
         print(f"{args.model}-{args.scaler} : seuil={seuil}, cout_val={cout_val:.0f} €")
 
